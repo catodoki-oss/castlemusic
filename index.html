@@ -6,7 +6,7 @@
 <style>
 :root{--fg:#4f3f66;--mut:#a095b8;--ac:#ff8fb8;--ln:#f1e4f7;--st:#ffb02e}
 *{box-sizing:border-box}html{color-scheme:light}
-body{margin:0;min-height:100vh;color:var(--fg);background:linear-gradient(160deg,#ffe3f0 0%,#ebe3ff 45%,#d8f0ff 100%) fixed;font:16px/1.45 "Jua",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(210px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
+body{margin:0;min-height:100vh;color:var(--fg);background:linear-gradient(160deg,#ffe3f0 0%,#ebe3ff 45%,#d8f0ff 100%) fixed;font:16px/1.45 "Jua",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
 h1{font-size:32px;text-align:center;margin:8px 0 4px;background:linear-gradient(90deg,#ff7eb3,#a78bfa,#5cc2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{text-align:center;color:var(--mut);margin:0 0 16px;font-size:14px}
 .seg{display:flex;background:rgba(255,255,255,.65);border-radius:999px;padding:4px;margin-bottom:16px;box-shadow:0 4px 14px rgba(167,139,250,.2)}
@@ -60,6 +60,19 @@ summary{color:#8b6fe0;font-size:14px;margin:8px 0}
 #tools>summary::after{content:" ▾ 펼치기"}#tools[open]>summary::after{content:" ▴ 접기"}
 #rc{position:fixed;inset:0;background:rgba(79,63,102,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
 .rcb{background:linear-gradient(160deg,#fff0f7,#f3edff);border-radius:30px;padding:20px;max-width:420px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(79,63,102,.4)}
+#bar{position:fixed;inset:0;max-width:none;margin:0;max-height:none;border:0;border-radius:0;box-shadow:none;z-index:50;background:linear-gradient(160deg,#ffe3f0 0%,#ebe3ff 45%,#d8f0ff 100%);padding:0 16px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;backdrop-filter:none;-webkit-backdrop-filter:none}
+#bh{position:sticky;top:0;z-index:5;background:rgba(255,244,251,.96);margin:0 -16px;padding:max(14px,env(safe-area-inset-top)) 16px 10px;border-bottom:1.5px dashed #f1e4f7;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top b{font-size:18px}.pp{width:54px;height:54px;font-size:19px;flex:none}
+#mk{position:relative;height:26px;margin:8px 8px 0;--h:26px}
+.smk{position:absolute;left:-8px;top:0;height:24px;padding:0 10px;border:0;border-radius:12px;background:#f5ecff;color:#8b6fe0;font-size:12px}
+.pin{position:absolute;top:0;width:28px;height:24px;margin-left:-14px;border:0;background:none;padding:0}
+.pin::before{content:"";position:absolute;left:9px;top:2px;width:10px;height:10px;border-radius:50%;background:#ffb02e}
+.pin::after{content:"";position:absolute;left:13px;top:12px;width:2px;height:calc(var(--h) - 12px);background:#ffb02e;opacity:.7}
+.rb{position:absolute;height:8px;min-width:12px;border:0;padding:0;border-radius:4px}
+.rb::before{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+#sl{margin:6px 0 4px;height:30px}#sk .gh{font-size:14px;padding:12px 4px}
+#tools>summary{background:linear-gradient(90deg,#ff9ec4,#b69cff);color:#fff;border-radius:999px;padding:14px;text-align:center;margin:14px 0 4px;list-style:none;font-size:16px;box-shadow:0 5px 14px rgba(167,139,250,.4)}
+#tools>summary::after{content:"연습도구 펼치기"}#tools[open]>summary::after{content:"연습도구 접기"}
 </style></head><body>
 <h1>🎸 Castle 화요일밴드 🥁</h1>
 <div class="sub">우리 합주 다시 듣기 ♪</div>
@@ -121,20 +134,28 @@ summary{color:#8b6fe0;font-size:14px;margin:8px 0}
 </section>
 
 <div id="bar" hidden>
-  <div class="top"><button class="pp" id="pp">▶</button><b id="bt"></b><span class="mut" id="tm"></span><button class="x" id="bx" title="재생 닫기">✕</button></div>
-  <input type="range" id="sl" min="0" max="1000" value="0" style="margin:8px 0 4px">
-  <div class="chips"><button class="gh sm" data-p="0">처음</button><button class="gh sm" data-p=".25">1/4</button><button class="gh sm" data-p=".5">중간</button><button class="gh sm" data-p=".75">3/4</button><button class="gh sm" data-p=".92">끝부분</button></div>
-  <div class="chips" id="sk" style="margin-top:8px;justify-content:center;gap:12px"><button class="gh" data-d="-10">⏪ 10초</button><button class="gh" data-d="10">10초 ⏩</button></div>
-  <details id="tools"><summary>🎯 연습 도구 (속도 · 책갈피 · 반복)</summary>
-    <div class="mut">재생 속도</div>
-    <div class="chips" id="spd" style="gap:6px;margin:4px 0 10px"><button class="gh sm" data-sp="0.7">0.7×</button><button class="gh sm" data-sp="0.8">0.8×</button><button class="gh sm" data-sp="0.9">0.9×</button><button class="gh sm" data-sp="1">1×</button><button class="gh sm" data-sp="1.1">1.1×</button></div>
-    <div class="mut">반복 횟수 (구간을 누르면 이 횟수만큼 반복)</div>
-    <div class="rw"><button class="gh sm" id="rmn">−</button><input type="number" id="rn" value="1" min="1" max="99" style="width:64px;text-align:center"><button class="gh sm" id="rpl">+</button>
-      <span class="chips" id="rq" style="gap:5px"><button class="gh sm" data-n="3">3</button><button class="gh sm" data-n="5">5</button><button class="gh sm" data-n="10">10</button><button class="gh sm" data-n="20">20</button><button class="gh sm" data-n="30">30</button></span></div>
-    <div class="rw"><button class="gh sm" id="rall">🔁 곡 처음부터</button><button class="gh sm" id="rstop" hidden>⏹ 반복 중지</button><span class="mut" id="rp"></span></div>
-    <div class="rw"><button class="gh sm" id="bms" style="background:#d6f5e6;color:#1d7a4f">🟢 시작 책갈피</button><button class="gh sm" id="bme" style="background:#ffd6e7;color:#c2245a">🔴 끝 책갈피</button></div>
-    <div class="rw" id="bml"></div>
-    <div class="mut">재생 중 시작 책갈피 → 끝 책갈피를 차례로 누르면 (0:00~3:00)처럼 구간이 저장돼요. 구간을 누르면 3·2·1 후 반복! 🎨로 구간 색을 바꿀 수 있어요. 반복 10·20·30회를 채우면 💎 다이아!</div>
+  <div id="bh">
+    <div class="top"><button class="pp" id="pp">▶</button><b id="bt"></b><span class="mut" id="tm"></span><button class="x" id="bx" title="재생 닫기">✕</button></div>
+    <div id="mk"></div>
+    <input type="range" id="sl" min="0" max="1000" value="0">
+    <div class="chips" id="sk"><button class="gh" data-d="-10">10초 전</button><button class="gh" data-d="-5">5초 전</button><button class="gh" data-d="5">5초 후</button><button class="gh" data-d="10">10초 후</button></div>
+    <div class="rw" style="justify-content:center;margin:8px 0 0"><span class="mut" id="rp"></span><button class="gh sm" id="rstop" hidden>⏹ 반복 중지</button></div>
+  </div>
+  <details id="tools" open><summary></summary>
+    <div class="mut" style="margin-top:14px">재생 속도</div>
+    <div class="chips" id="spd" style="gap:6px;margin:6px 0 4px"><button class="gh sm" data-sp="0.7">0.7×</button><button class="gh sm" data-sp="0.8">0.8×</button><button class="gh sm" data-sp="0.9">0.9×</button><button class="gh sm" data-sp="1">1×</button><button class="gh sm" data-sp="1.1">1.1×</button></div>
+    <div class="mut" style="margin-top:18px"><b style="color:var(--fg)">🔖 책갈피</b> · 누르면 그 위치부터 바로 재생돼요</div>
+    <div class="rw"><button class="gh sm" id="bma">🔖 현재 위치에 책갈피 추가</button></div>
+    <div id="bml"></div>
+    <div class="mut" style="margin-top:18px"><b style="color:var(--fg)">🔁 구간 반복</b> · 누르면 3·2·1 후 아래 횟수만큼 반복해요</div>
+    <div class="chips" id="rq" style="gap:6px;margin:8px 0"><span class="mut" style="flex:none;margin-right:4px">반복 횟수</span><button class="gh" data-n="5">5</button><button class="gh" data-n="10">10</button><button class="gh" data-n="20">20</button><button class="gh" data-n="30">30</button></div>
+    <div class="rw"><button class="gh sm" id="rmk">🔁 구간반복 만들기</button></div>
+    <div id="rmp" hidden>
+      <div class="rw"><button class="gh sm" id="rsa">🟢 시작 지정</button><button class="gh sm" id="rse">🔴 끝 지정</button><span class="mut" id="rpv"></span></div>
+      <div class="rw"><button class="gh sm on" id="rsv2">저장</button><button class="gh sm" id="rcn">취소</button></div>
+    </div>
+    <div id="rgl"></div>
+    <div class="mut" style="margin-top:8px">반복을 10·20·30회 채우면 다이아를 받아요. 재생바 위의 주황 점(책갈피)이나 색 선(구간)을 눌러도 바로 시작돼요. 왼쪽 끝 '처음'을 누르면 곡 처음부터 재생해요.</div>
   </details>
 </div>
 <div id="rc" hidden><div class="rcb" id="rcb"></div></div>
@@ -236,7 +257,7 @@ $('#ul').onclick=async e=>{
 const au=$('#au');
 const blobs={};
 async function play(s){
-  cur=s;$('#bt').textContent=s.name;$('#bar').hidden=false;cancelRep();renderBm();track(s,'plays');
+  cur=s;$('#bt').textContent=s.name;$('#bar').hidden=false;lockBody(true);cancelRep();mkp=null;renderBm();track(s,'plays');
   if(s.store==='fs'){
     const bk=(s.col||'songs')+s.id;if(!blobs[bk]){
       $('#tm').textContent='불러오는 중…';
@@ -253,15 +274,14 @@ au.ontimeupdate=()=>{if(!cur)return;$('#sl').value=au.currentTime/cur.dur*1000;$
 au.onplay=()=>$('#pp').textContent='⏸';au.onpause=()=>$('#pp').textContent='▶';
 $('#sl').oninput=e=>{if(cur)au.currentTime=e.target.value/1000*cur.dur};
 $('#pp').onclick=()=>au.paused?au.play():au.pause();
-$('#bar').querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(b&&cur)au.currentTime=+b.dataset.p*cur.dur};
 
 /* 연습 도구: 속도 · 구간 책갈피 · 반복 · 다이아 · 월간 정리 (기록은 각자 폰에 저장) */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const mk=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 let spd=1,rep=null,tok=0,lastPass=0,rm=null,pend={};
-let rgs=LS('rg_tue',{}),gems=LS('gems_tue',[]),prac=LS('prac_tue',{});
-const RC=['#ffd6e7','#d6f5e6','#fff0c2','#d9e6ff','#eadcff','#ffe0cc'];
+let mkp=null,bms=LS('bm_tue',{}),rgs=LS('rg_tue',{}),gems=LS('gems_tue',[]),prac=LS('prac_tue',{});
+const RC=['#ff7eb3','#7c6cf0','#34c98f','#ffb02e','#5cc2ff','#ff8a65'];
 const GC={g:['#5be3a4','#1faa6e','초록'],y:['#ffe06b','#f0b400','노랑'],r:['#ff7a93','#e0204a','빨강']};
 const gem=(c,z)=>`<svg viewBox="0 0 24 24" width="${z||30}" height="${z||30}"><polygon points="12,2 21,9 12,22 3,9" fill="${GC[c][0]}" stroke="${GC[c][1]}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="12,2 16,9 12,22 8,9" fill="#fff" opacity=".3"/></svg>`;
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,ms||2600)}
@@ -279,40 +299,81 @@ $('#gm').onclick=e=>{if(e.target.closest('#rcopen'))openRecap(mk(Date.now()))};
 function award(c){gems.push({c,t:Date.now(),n:cur?cur.name:''});LSset('gems_tue',gems);renderGems(true);toast(`🎉 ${GC[c][2]} 다이아 획득! 💎`,3800)}
 
 /* 재생 닫기 / 속도 / ±10초 / 반복 횟수 */
-$('#bx').onclick=()=>{cancelRep();au.pause();cur=null;$('#bar').hidden=true};
+function lockBody(v){document.body.style.overflow=v?'hidden':''}
+$('#bx').onclick=()=>{cancelRep();au.pause();cur=null;$('#bar').hidden=true;lockBody(false)};
 function markSpd(){document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===spd))}
 $('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.sp;au.defaultPlaybackRate=spd;au.playbackRate=spd;markSpd()};
 $('#sk').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;au.currentTime=Math.max(0,Math.min(cur.dur,au.currentTime+(+b.dataset.d)))};
-const setN=v=>$('#rn').value=Math.max(1,Math.min(99,v||1));
-$('#rmn').onclick=()=>setN(+$('#rn').value-1);$('#rpl').onclick=()=>setN(+$('#rn').value+1);
-$('#rq').onclick=e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)};
+let repN=5;
+function markN(){document.querySelectorAll('#rq button').forEach(b=>b.classList.toggle('on',+b.dataset.n===repN))}
+$('#rq').onclick=e=>{const b=e.target.closest('button');if(b){repN=+b.dataset.n;markN()}};
+markN();
 
-/* 구간 책갈피: 시작 → 끝 */
+/* 책갈피(한 지점) + 구간반복(시작~끝) */
 const rk=r=>r.a+'_'+r.b,now1=()=>Math.round(au.currentTime*10)/10;
 function renderBm(){
-  const l=cur?(rgs[cur.id]||[]).slice().sort((x,y)=>x.a-y.a):[],p=cur?pend[cur.id]:undefined;
-  $('#bml').innerHTML=(p!==undefined?`<span class="mut">🟢 시작 ${fmt(p)} → 끝 책갈피를 찍어 주세요</span> `:'')+
-    (l.length?l.map(r=>`<span style="white-space:nowrap"><button class="gh sm" data-r="${rk(r)}" style="background:${RC[r.c%6]};color:#4f3f66">(${fmt(r.a)}~${fmt(r.b)})</button><button class="gh sm" data-c="${rk(r)}">🎨</button><button class="gh sm" data-x="${rk(r)}">✕</button></span>`).join(' '):(p===undefined?'<span class="mut">아직 저장된 구간이 없어요</span>':''));
+  const bl=cur?(bms[cur.id]||[]).slice().sort((x,y)=>x.t-y.t):[],rl=cur?(rgs[cur.id]||[]).slice().sort((x,y)=>x.a-y.a):[];
+  $('#bml').innerHTML=bl.length?bl.map(b=>`<div class="row" style="padding:8px 0"><button class="gh sm" data-bp="${b.t}">▶ ${fmt(b.t)}</button><div class="gr"><input class="nm" data-bn="${b.t}" value="${esc(b.name)}"></div><button class="gh sm" data-bx="${b.t}">✕</button></div>`).join(''):'<div class="mut" style="margin:4px 0 8px">아직 책갈피가 없어요</div>';
+  $('#rgl').innerHTML=rl.length?rl.map((r,i)=>`<div class="row" style="padding:8px 0"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:${RC[r.c%6]}"></span><div class="gr"><input class="nm" data-rn="${rk(r)}" value="${esc(r.name||'구간 '+(i+1))}"><div class="mut">(${fmt(r.a)}~${fmt(r.b)})</div></div><button class="gh sm" data-r="${rk(r)}">▶ 반복</button><button class="gh sm" data-c="${rk(r)}">🎨</button><button class="gh sm" data-x="${rk(r)}">✕</button></div>`).join(''):'<div class="mut" style="margin:4px 0 8px">아직 구간이 없어요</div>';
+  $('#rmp').hidden=!mkp;prevMk();renderMk();
 }
-$('#bms').onclick=()=>{if(!cur)return;pend[cur.id]=now1();renderBm();toast('🟢 시작 책갈피 '+fmt(pend[cur.id]))};
-$('#bme').onclick=()=>{
-  if(!cur)return;const a=pend[cur.id],b=now1();
-  if(a===undefined)return toast('먼저 🟢 시작 책갈피를 찍어 주세요');
-  if(b<=a+0.5)return toast('끝 책갈피는 시작보다 뒤여야 해요');
-  const l=rgs[cur.id]=rgs[cur.id]||[];if(!l.some(r=>r.a===a&&r.b===b))l.push({a,b,c:l.length%6});
-  delete pend[cur.id];LSset('rg_tue',rgs);renderBm();toast(`🔖 (${fmt(a)}~${fmt(b)}) 구간 저장`);
+function prevMk(){if(!mkp)return;const{a,b}=mkp;$('#rpv').textContent=`시작 ${a!=null?fmt(a):'-'} · 끝 ${b!=null?fmt(b):'-'}`+(a!=null&&b!=null?`  → (${fmt(a)}~${fmt(b)})`:'')}
+/* 재생바 위 표시: 처음 마크 · 책갈피(주황 점) · 구간(색 선) — 모두 눌러서 바로 시작 */
+function renderMk(){
+  const el=$('#mk'),d=cur&&cur.dur;
+  if(!d){el.innerHTML='';el.style.height='26px';return}
+  const bl=bms[cur.id]||[],rl=(rgs[cur.id]||[]).slice().sort((x,y)=>x.a-y.a),rows=[];
+  const bars=rl.map(r=>{let k=rows.findIndex(e=>e<=r.a);if(k<0){k=rows.length;rows.push(0)}rows[k]=r.b;
+    return`<button class="rb" data-rb="${rk(r)}" title="${esc(r.name||'')}" style="left:${r.a/d*100}%;width:${Math.max(2,(r.b-r.a)/d*100)}%;top:${30+k*14}px;background:${RC[r.c%6]}"></button>`}).join('');
+  const h=rows.length?30+rows.length*14:26;el.style.height=h+'px';el.style.setProperty('--h',h+'px');
+  el.innerHTML='<button class="smk" data-s="1">⏮ 처음</button>'+bl.map(b=>`<button class="pin" data-pb="${b.t}" title="${esc(b.name)}" style="left:${b.t/d*100}%"></button>`).join('')+bars;
+}
+$('#mk').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.s){cancelRep();au.currentTime=0;au.play()}
+  else if(b.dataset.pb!==undefined){cancelRep();au.currentTime=+b.dataset.pb;au.play()}
+  else if(b.dataset.rb){const r=(rgs[cur.id]||[]).find(v=>rk(v)===b.dataset.rb);if(r)startAt(r.a,r.b)}
+};
+$('#bma').onclick=()=>{
+  if(!cur)return;const t=now1(),l=bms[cur.id]=bms[cur.id]||[];
+  if(l.some(b=>b.t===t))return toast('이미 있는 위치예요');
+  l.push({t,name:'책갈피 '+(l.length+1)});LSset('bm_tue',bms);renderBm();toast('🔖 책갈피 추가 '+fmt(t));
 };
 $('#bml').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.bx!==undefined){bms[cur.id]=(bms[cur.id]||[]).filter(x=>x.t!==+b.dataset.bx);LSset('bm_tue',bms);renderBm()}
+  else if(b.dataset.bp!==undefined){cancelRep();au.currentTime=+b.dataset.bp;au.play()}
+};
+$('#bml').onchange=e=>{
+  const i=e.target;if(i.dataset.bn===undefined||!cur)return;
+  const x=(bms[cur.id]||[]).find(v=>v.t===+i.dataset.bn);if(x){x.name=i.value.trim()||x.name;LSset('bm_tue',bms)}
+};
+$('#rmk').onclick=()=>{if(!cur)return;mkp=mkp?null:{a:null,b:null};renderBm()};
+$('#rsa').onclick=()=>{if(mkp){mkp.a=now1();prevMk()}};
+$('#rse').onclick=()=>{if(mkp){mkp.b=now1();prevMk()}};
+$('#rcn').onclick=()=>{mkp=null;renderBm()};
+$('#rsv2').onclick=()=>{
+  if(!cur||!mkp)return;const{a,b}=mkp;
+  if(a==null||b==null)return toast('시작과 끝을 모두 지정해 주세요');
+  if(b<=a+0.5)return toast('끝은 시작보다 뒤여야 해요');
+  const l=rgs[cur.id]=rgs[cur.id]||[];
+  if(!l.some(r=>r.a===a&&r.b===b))l.push({a,b,c:l.length%6,name:'구간 '+(l.length+1)});
+  mkp=null;LSset('rg_tue',rgs);renderBm();toast(`🔁 구간 저장 (${fmt(a)}~${fmt(b)})`);
+};
+$('#rgl').onclick=e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const l=rgs[cur.id]||[],f=k=>l.find(r=>rk(r)===k);
   if(b.dataset.x){rgs[cur.id]=l.filter(r=>rk(r)!==b.dataset.x);LSset('rg_tue',rgs);renderBm()}
   else if(b.dataset.c){const r=f(b.dataset.c);if(r){r.c=(r.c+1)%6;LSset('rg_tue',rgs);renderBm()}}
   else if(b.dataset.r){const r=f(b.dataset.r);if(r)startAt(r.a,r.b)}
 };
-$('#rall').onclick=()=>{if(cur)startAt(0,cur.dur)};
+$('#rgl').onchange=e=>{
+  const i=e.target;if(i.dataset.rn===undefined||!cur)return;
+  const r=(rgs[cur.id]||[]).find(v=>rk(v)===i.dataset.rn);if(r){r.name=i.value.trim()||r.name;LSset('rg_tue',rgs)}
+};
 
 /* 카운트다운 → 구간 재생·반복 */
 async function startAt(from,to){
-  const n=Math.max(1,Math.min(99,+$('#rn').value||1)),my=++tok;
+  const n=repN,my=++tok;
   rep=null;updRp();au.pause();
   for(const c of [3,2,1]){
     $('#cd').textContent=c;$('#cd').hidden=false;
@@ -338,7 +399,7 @@ function repLoop(){
   requestAnimationFrame(repLoop);
 }
 au.onended=()=>{if(rep)pass()};
-au.onloadedmetadata=()=>{if(cur&&!cur.dur&&isFinite(au.duration))cur.dur=au.duration};
+au.onloadedmetadata=()=>{if(cur&&!cur.dur&&isFinite(au.duration))cur.dur=au.duration;renderMk()};
 markSpd();
 
 /* 월간 정리 팝업 + 이미지 공유 */
