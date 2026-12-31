@@ -198,7 +198,7 @@ summary{color:#8b6fe0;font-size:14px;margin:8px 0}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getFirestore,collection,getDocs,addDoc,setDoc,updateDoc,deleteDoc,doc,increment} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,getDoc,addDoc,setDoc,updateDoc,deleteDoc,doc,increment} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const app=initializeApp({apiKey:"AIzaSyCnhmdsJqecjmBkWL1ImHlBmCdGZgY_Rak",authDomain:"castle2-b3eb6.firebaseapp.com",projectId:"castle2-b3eb6",storageBucket:"castle2-b3eb6.firebasestorage.app",messagingSenderId:"765106789953",appId:"1:765106789953:web:38b813500654e02407f0c0"});
@@ -295,20 +295,77 @@ $('#ul').onclick=async e=>{
 
 /* 플레이어 */
 const au=$('#au');
-const blobs={};
+const blobs={},memOrder=[],inflight={};
+const b2u=d=>{const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+/* 최근 재생한 곡은 폰에 임시 저장(IndexedDB)해서 다음엔 바로 재생 — 최대 약 300MB, 오래된 것부터 자동 정리 */
+const CMAX=300*1048576,CCNT=60;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('castle_audio_cache',1);r.onupgradeneeded=()=>{r.result.createObjectStore('a',{keyPath:'k'});r.result.createObjectStore('m',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const idone=tx=>new Promise(r=>{tx.oncomplete=tx.onerror=tx.onabort=()=>r()});
+async function cget(k){
+  try{const d=await idb();
+    const v=await new Promise(res=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)});
+    if(v){const tx=d.transaction('m','readwrite');tx.objectStore('m').put({k,t:Date.now(),size:v.blob.size})}
+    return v?v.blob:null}catch(e){return null}
+}
+async function cput(k,blob){
+  try{const d=await idb(),tx=d.transaction(['a','m'],'readwrite');
+    tx.objectStore('a').put({k,blob});tx.objectStore('m').put({k,t:Date.now(),size:blob.size});await idone(tx);await ctrim(d)}catch(e){}
+}
+async function ctrim(d){
+  const all=await new Promise(res=>{const q=d.transaction('m').objectStore('m').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});
+  all.sort((a,b)=>a.t-b.t);let tot=all.reduce((a,x)=>a+x.size,0),n=all.length;
+  if(tot<=CMAX&&n<=CCNT)return;
+  const tx=d.transaction(['a','m'],'readwrite');
+  while(all.length&&(tot>CMAX||n>CCNT)){const x=all.shift();tot-=x.size;n--;tx.objectStore('a').delete(x.k);tx.objectStore('m').delete(x.k)}
+  await idone(tx);
+}
+async function fetchBlob(s,prog){
+  const col=s.col||'songs',n=s.parts;let ds;
+  if(n){let done=0;ds=await Promise.all(Array.from({length:n},(_,k)=>getDoc(doc(db,col,s.id,'parts',String(k).padStart(3,'0'))).then(d=>{done++;if(prog)prog(done,n);return d.data()})))}
+  else{const q=await getDocs(collection(db,col,s.id,'parts'));ds=q.docs.map(d=>d.data())}
+  ds=ds.filter(Boolean).sort((a,b)=>a.i-b.i);
+  return new Blob(ds.map(p=>b2u(p.d)),{type:s.mime||'audio/mpeg'});
+}
+function memPut(k,u){
+  blobs[k]=u;memOrder.push(k);
+  while(memOrder.length>8){const o=memOrder.shift();if(cur&&o===(cur.col||'songs')+cur.id){memOrder.push(o);break}URL.revokeObjectURL(blobs[o]);delete blobs[o]}
+}
+function audioUrl(s,prog){
+  const k=(s.col||'songs')+s.id;
+  if(blobs[k])return Promise.resolve(blobs[k]);
+  if(inflight[k])return inflight[k];
+  return inflight[k]=(async()=>{
+    let blob=await cget(k);
+    if(!blob){blob=await fetchBlob(s,prog);cput(k,blob)}
+    const u=URL.createObjectURL(blob);memPut(k,u);return u;
+  })().finally(()=>{delete inflight[k]});
+}
+function prefetchNext(){if(!queue)return;[qi+1,qi+2].forEach(i=>{const n=queue[i];if(n&&n.store==='fs')audioUrl(n).catch(()=>{})})}
 async function play(s){
   cur=s;$('#bt').textContent=s.name+(queue?` (${qi+1}/${queue.length})`:'');$('#bar').hidden=false;lockBody(true);openLayer('player');renderPcm();$('#qp').hidden=$('#qn').hidden=!queue;cancelRep();mkp=null;renderBm();track(s,'plays');
   if(s.store==='fs'){
-    const bk=(s.col||'songs')+s.id;if(!blobs[bk]){
-      $('#tm').textContent='불러오는 중…';
-      try{const q=await getDocs(collection(db,s.col||'songs',s.id,'parts'));
-        const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(p=>Uint8Array.from(atob(p.d),c=>c.charCodeAt(0)));
-        blobs[bk]=URL.createObjectURL(new Blob(ps,{type:s.mime||'audio/mpeg'}))}
-      catch(e){$('#tm').textContent='불러오기 실패';return}
-    }
-    au.src=blobs[bk];
+    $('#tm').textContent='불러오는 중…';
+    try{
+      const u=await audioUrl(s,(d,n)=>{if(cur===s)$('#tm').textContent=`불러오는 중 ${d}/${n}`});
+      if(cur!==s)return;
+      au.src=u;
+    }catch(e){if(cur===s)$('#tm').textContent='불러오기 실패';return}
   }else au.src=s.url;
   au.defaultPlaybackRate=spd;au.playbackRate=spd;au.play();
+  mediaMeta(s);prefetchNext();
+}
+/* 잠금화면·알림창 컨트롤 (내비 등 다른 앱을 쓰는 중에도 다음 곡 이동 가능) */
+function mediaMeta(s){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'Castle 화요일밴드',album:s.date||'음원 연습'})}catch(e){}
+}
+if('mediaSession' in navigator){
+  const set=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  set('play',()=>au.play());set('pause',()=>au.pause());
+  set('nexttrack',()=>{if(queue&&qi<queue.length-1){qi++;playQ()}});
+  set('previoustrack',()=>{if(queue&&qi>0){qi--;playQ()}else au.currentTime=0});
+  set('seekbackward',()=>{au.currentTime=Math.max(0,au.currentTime-10)});
+  set('seekforward',()=>{au.currentTime=au.currentTime+10});
 }
 au.ontimeupdate=()=>{if(!cur)return;$('#sl').value=au.currentTime/cur.dur*1000;$('#tm').textContent=fmt(au.currentTime)+' / '+fmt(cur.dur)};
 au.onplay=()=>$('#pp').textContent='⏸';au.onpause=()=>$('#pp').textContent='▶';
